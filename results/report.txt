@@ -1,0 +1,92 @@
+FINAL EVALUATION: fitted on train + val, scored on test
+fit:   23713 games (23685 with ratings, used for fitting)
+score: 3871 games (5 without a rating -> class priors, not dropped)
+Elo refitted on train + val: s = 606.2, w = 34.6
+M5 early stopping ended at 56 trees
+
+=== All models on test (3871 games) ===
+                        pre_selected  fit_log_loss  test_log_loss  test_accuracy  prec_win  rec_win  prec_draw  rec_draw  prec_loss  rec_loss
+model                                                                                                                                        
+Class priors                                0.9176         0.9260         0.4650    0.4650   1.0000          -       0.0          -    0.0000
+Higher rated wins                                -              -         0.6877    0.6936   0.7522          -       0.0     0.6816    0.7509
+Elo s=400, w=0                              0.8218         0.8021         0.6877    0.6936   0.7522          -       0.0     0.6816    0.7509
+Elo baseline (fitted)                       0.7928         0.7851         0.6885    0.6930   0.7550          -       0.0     0.6838    0.7497
+M1 rating                                   0.7942         0.7837         0.6885    0.6930   0.7550          -       0.0     0.6838    0.7497
+M2 + raw form                               0.7942         0.7836         0.6885    0.6930   0.7550          -       0.0     0.6838    0.7497
+M3 + adj form                               0.7941         0.7835         0.6879    0.6931   0.7539          -       0.0     0.6827    0.7497
+M4a rating x3                               0.7918         0.7837         0.6877    0.6929   0.7533          -       0.0     0.6823    0.7497
+M4b + draw rates                            0.7907         0.7820         0.6877    0.6929   0.7533          -       0.0     0.6823    0.7497
+M4c + long run             <== FINAL        0.7897         0.7805         0.6869    0.6920   0.7528          -       0.0     0.6817    0.7486
+M4d + round                                 0.7896         0.7807         0.6869    0.6917   0.7528          -       0.0     0.6820    0.7486
+M5 boosting (M4d feats)                     0.7787         0.7819         0.6874    0.6910   0.7567          -       0.0     0.6837    0.7457
+
+=== M4c + long run minus Elo baseline (fitted) on test (paired bootstrap over games, 2000 resamples) ===
+log loss : -0.0045   95% interval [-0.0077, -0.0015]   (negative = final model better)
+accuracy : -0.0015   95% interval [-0.0031, -0.0003]
+
+=== By round: M4c + long run (final) vs Elo baseline (fitted) (elo); log_loss_diff = final minus elo ===
+       games  draw_rate  final_log_loss  final_accuracy  elo_log_loss  elo_accuracy  log_loss_diff
+round                                                                                             
+1        386     0.0492          0.5055          0.8549        0.5061        0.8549        -0.0006
+2        405     0.0691          0.6868          0.7605        0.6964        0.7605        -0.0096
+3        406     0.0961          0.7494          0.7315        0.7553        0.7315        -0.0059
+4        397     0.1108          0.8111          0.6902        0.8214        0.6902        -0.0103
+5        377     0.0690          0.7874          0.6764        0.7883        0.6790        -0.0009
+6        361     0.0803          0.7847          0.6787        0.7972        0.6787        -0.0125
+7        347     0.1066          0.8583          0.6513        0.8587        0.6513        -0.0004
+8        332     0.1024          0.9215          0.5813        0.9176        0.5873         0.0039
+9        302     0.0861          0.8744          0.5993        0.8787        0.5993        -0.0043
+10       286     0.0839          0.8458          0.6434        0.8509        0.6469        -0.0051
+11       272     0.0846          0.8531          0.6103        0.8550        0.6176        -0.0019
+
+=== By rating gap |white - black|: final vs elo ===
+            games  draw_rate  final_log_loss  final_accuracy  elo_log_loss  elo_accuracy  log_loss_diff
+rating_gap                                                                                             
+0-99          122     0.0902          0.9426          0.4180        0.9690        0.4672        -0.0264
+100-199      1202     0.1015          0.9018          0.5957        0.9065        0.5957        -0.0046
+200-299      1490     0.0852          0.7941          0.6993        0.7950        0.6993        -0.0009
+300-399       529     0.0737          0.6887          0.7599        0.6994        0.7599        -0.0108
+400+          523     0.0574          0.5185          0.8489        0.5219        0.8489        -0.0034
+no rating       5     0.0000          0.7423          0.8000        0.7423        0.8000         0.0000
+
+=== M4c + long run: confusion matrix on test (rows = actual, columns = predicted) ===
+predicted   win  draw  loss
+actual                     
+win        1355     0   445
+draw        165     0   164
+loss        438     0  1304
+
+=== M4c + long run: draw calibration on test ===
+                                 games  predicted  observed  observed_minus_predicted
+p_draw_bin                                                                           
+(0.0031799999999999997, 0.0477]    388     0.0370    0.0412                    0.0043
+(0.0477, 0.0572]                   387     0.0525    0.0749                    0.0224
+(0.0572, 0.0645]                   387     0.0607    0.0620                    0.0013
+(0.0645, 0.0714]                   387     0.0678    0.0672                   -0.0007
+(0.0714, 0.0783]                   387     0.0751    0.0904                    0.0153
+(0.0783, 0.0846]                   387     0.0813    0.0904                    0.0091
+(0.0846, 0.0919]                   387     0.0883    0.1059                    0.0177
+(0.0919, 0.102]                    387     0.0969    0.0982                    0.0012
+(0.102, 0.119]                     387     0.1101    0.0801                   -0.0300
+(0.119, 0.234]                     387     0.1394    0.1395                    0.0001
+mean predicted P(draw) 0.0809 vs observed draw rate 0.0850
+
+=== White's win share by split: do rating gaps / colour allocation explain it? ===
+'expected' = Elo baseline fitted on TRAIN ONLY, applied to each split's pre-game ratings.
+split                               train        val       test
+games                          19671.0000  4042.0000  3871.0000
+white_win_share                    0.4912     0.4740     0.4650
+draw_share                         0.0811     0.0846     0.0850
+black_win_share                    0.4276     0.4414     0.4500
+mean_rating_diff                   4.4565     0.0901     2.4149
+median_rating_diff                80.0000   -27.5000    36.5000
+white_higher_rated_share           0.5100     0.4985     0.5034
+expected_white_win_share           0.4913     0.4875     0.4894
+actual_minus_expected_win         -0.0000    -0.0137    -0.0248
+white_score                        0.5318     0.5161     0.5071
+expected_white_score               0.5318     0.5280     0.5296
+win_share_when_white_higher        0.7064     0.6887     0.6937
+win_share_when_white_lower         0.2674     0.2601     0.2323
+higher_rated_player_win_share      0.6769     0.6728     0.6878
+
+Wrote tables and figures to results/

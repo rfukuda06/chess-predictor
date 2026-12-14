@@ -1,0 +1,7 @@
+data/raw/
+data/prepared.csv
+data/features.csv
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
